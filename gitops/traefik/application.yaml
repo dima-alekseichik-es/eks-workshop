@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: traefik
+  namespace: argocd
+spec:
+  project: default
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: traefik
+
+  sources:
+    # 1) Helm chart source (Traefik Helm repo)
+    - repoURL: https://traefik.github.io/charts
+      chart: traefik
+      targetRevision: "38.0.1"   # pin the chart version you want
+      helm:
+        releaseName: traefik
+        valueFiles:
+          - $values/gitops/traefik/values-eks.yaml
+
+    # 2) Git repo source containing values files
+    - repoURL: https://github.com/dima-alekseichik-es/eks-workshop.git
+      targetRevision: main
+      ref: values
+
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
